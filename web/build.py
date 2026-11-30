@@ -236,9 +236,11 @@ def build_index(chapters, site=None):
             '<span class="dl-meta">%s صفحه <span class="en" dir="ltr">A4</span> · %s مگابایت</span></p>'
             '<p class="dl-row"><a class="dl alt" href="summary.html"><span class="sigma" aria-hidden="true">∑</span><span>خلاصه فرمول‌ها و مفاهیم</span></a>'
             '<a class="dl-sub" href="%s" download>دانلود <bdi>PDF</bdi> خلاصه (%s صفحه)</a></p>'
+            '<p class="dl-row"><a class="dl alt" href="%s" download>%s<span>چیت‌شیت میان‌ترم</span></a>'
+            '<span class="dl-meta">یک برگ <span class="en" dir="ltr">A4</span> دورو · جلسات ۱ تا ۱۷</span></p>'
             '<p class="dl-row"><a class="dl alt" href="ch101.html"><span class="sigma" aria-hidden="true">∫</span><span>جعبه‌ابزار ریاضی</span></a><span class="dl-meta">مرور انتگرال یگانه و دوگانه، سری‌ها و بهینه‌سازی</span></p>') % (
             site['pdf'], template.ICONS['download'], FA(site['pages']), FA(site['mb']),
-            site['sum_pdf'], FA(site['sum_pages'])))
+            site['sum_pdf'], FA(site['sum_pages']), site['cheat_pdf'], template.ICONS['download']))
         desc = 'جزوه کامل درس آمار و احتمال مهندسی (دکتر امیر نجفی، دانشگاه صنعتی شریف): جلسات ۳ تا ۲۷ با توضیح کامل، مثال‌ها و تمرین‌های حل‌شده، و جعبه‌ابزار ریاضی.'
         page = ('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'

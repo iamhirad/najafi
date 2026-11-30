@@ -33,9 +33,12 @@ def main():
     sum_src = os.path.join(HERE, 'pdf', summ.PDF_NAME)
     shutil.copy(sum_src, os.path.join(SITE, summ.PDF_NAME))
     summ.build_page(SITE, site=True)
+    import cheatsheet as cs
+    cs_src = os.path.join(HERE, 'pdf', cs.PDF_NAME)
+    shutil.copy(cs_src, os.path.join(SITE, cs.PDF_NAME))
     info = {'pdf': PDF_NAME, 'pages': len(PdfReader(pdf_src).pages),
             'mb': round(os.path.getsize(pdf_src) / 1e6), 'url': URL,
-            'sum_pdf': summ.PDF_NAME, 'sum_pages': len(PdfReader(sum_src).pages)}
+            'sum_pdf': summ.PDF_NAME, 'sum_pages': len(PdfReader(sum_src).pages), 'cheat_pdf': cs.PDF_NAME}
     build.build_index(chapters, site=info)
     open(os.path.join(SITE, '.nojekyll'), 'w').close()
     # link-preview image
