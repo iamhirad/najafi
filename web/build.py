@@ -145,22 +145,25 @@ def toc_html(ch):
     return ''.join(out)
 
 
-def chapter_head(ch):
+def chapter_head(ch, qbank=False):
     c = ch['counts']
     meta = []
     for key, word in (('def', 'تعریف'), ('thm', 'قضیه'), ('ex', 'مثال'), ('exr', 'تمرین'), ('fig', 'شکل')):
         if c[key]:
             meta.append('<span><b>%s</b> %s</span>' % (FA(c[key]), word))
+    if qbank:
+        # the website's chapter-by-chapter question bank (q-chNN.html, published alongside the site)
+        meta.append('<a class="fref" href="q-%s">بانک سؤال این فصل</a>' % ch['file'])
     num = '' if ch['num'] == 0 else '<span class="ch-num">%s</span>' % convert.tag(ch['num'])
     return ('<header class="ch-head"><div class="ch-eyebrow">%s<span>%s</span></div>'
             '<h1 class="ch-title">%s</h1><div class="ch-meta">%s</div></header>') % (
         num, ch['eyebrow'], ch['title_html'], ''.join(meta))
 
 
-def build_chapter(ch, prev, nxt, labels):
+def build_chapter(ch, prev, nxt, labels, qbank=False):
     body = convert.resolve_refs(str(ch['soup']), ch['num'], labels)
     body = re.sub(r'<figslot data-id="([^"]+)"></figslot>', lambda m: figs.render(m.group(1)), body)
-    page = template.chapter_page(ch, prev, nxt, body, toc_html(ch), '@@DEFS@@', chapter_head(ch))
+    page = template.chapter_page(ch, prev, nxt, body, toc_html(ch), '@@DEFS@@', chapter_head(ch, qbank))
     page, defs = render_math(page)
     page = page.replace('@@DEFS@@', defs, 1)
     with open(os.path.join(DIST, ch['file']), 'w', encoding='utf-8') as fh:
@@ -211,7 +214,7 @@ def build_index(chapters, site=None):
         '<h1>آمار و احتمال مهندسی</h1>'
         '<p>جزوه کامل درس بر اساس اسلایدهای جلسات سوم تا بیست‌وهفتم: توضیح کامل هر مبحث، همه مثال‌ها و پرسش‌های اسلایدها با حل قدم‌به‌قدم، و تمرین‌های تکمیلی حل‌شده؛ به همراه «جعبه‌ابزار ریاضی» برای مرور انتگرال‌ها، سری‌ها و بهینه‌سازی.</p>'
         '<p class="who">مدرس: دکتر امیر نجفی · زمستان ۱۴۰۴ و بهار ۱۴۰۵</p>'
-        '@@DL@@'
+        '@@DL@@@@QB@@'
         '</div><figure class="hero-fig">%s<figcaption>توزیع دوجمله‌ای: احتمال \\(k\\) شیر در \\(n=20\\) پرتاب سکه سالم، و منحنی گاوسی که قضیه حد مرکزی پیش‌بینی می‌کند</figcaption></figure></section>'
         '<div class="stats">'
         '<div class="stat"><b>%s</b><span>فصل</span></div><div class="stat"><b>%s</b><span>تعریف و قضیه</span></div>'
@@ -241,6 +244,9 @@ def build_index(chapters, site=None):
             '<p class="dl-row"><a class="dl alt" href="ch101.html"><span class="sigma" aria-hidden="true">∫</span><span>جعبه‌ابزار ریاضی</span></a><span class="dl-meta">مرور انتگرال یگانه و دوگانه، سری‌ها و بهینه‌سازی</span></p>') % (
             site['pdf'], template.ICONS['download'], FA(site['pages']), FA(site['mb']),
             site['sum_pdf'], FA(site['sum_pages']), site['cheat_pdf'], template.ICONS['download']))
+        if site.get('qbank'):
+            body = body.replace('@@QB@@', '<p class="dl-row"><a class="dl alt" href="%s">بانک سؤال فصل‌به‌فصل</a></p>' % site['qbank'])
+        body = body.replace('@@QB@@', '')
         desc = 'جزوه کامل درس آمار و احتمال مهندسی (دکتر امیر نجفی، دانشگاه صنعتی شریف): جلسات ۳ تا ۲۷ با توضیح کامل، مثال‌ها و تمرین‌های حل‌شده، و جعبه‌ابزار ریاضی.'
         page = ('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -253,6 +259,7 @@ def build_index(chapters, site=None):
                 '</head><body data-page="index">@@DEFS@@%s<script>%s</script></body></html>') % (
             desc, desc, site['url'] + 'og.png', site['url'], template.FAVICON, template.FONTS, template.CSS, body, template.JS)
     else:
+        body = body.replace('@@QB@@', '')
         body = body.replace('@@DL@@', '<p class="dl-row"><a class="dl alt" href="summary.html"><span class="sigma" aria-hidden="true">∑</span><span>خلاصه فرمول‌ها و مفاهیم</span></a></p><p class="dl-row"><a class="dl alt" href="ch101.html"><span class="sigma" aria-hidden="true">∫</span><span>جعبه‌ابزار ریاضی</span></a><span class="dl-meta">مرور انتگرال یگانه و دوگانه، سری‌ها و بهینه‌سازی</span></p>')
         # the artifact publish skeleton supplies <html>/<head>/<body>; our wrapper carries dir/lang
         page = ('<title>جزوه آمار و احتمال مهندسی</title>'
