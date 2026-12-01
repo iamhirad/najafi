@@ -4,7 +4,8 @@ python3 cheatsheet.py        -> pdf/Chit-Sheet-Miyanterm.pdf  (+ pdf/cheatsheet.
 
 Each "# ..." heading starts a side. Tables before the first "## ..." on a side span the full
 width; every "## ..." heading starts a box that flows through three columns. The font size of
-each side is chosen automatically (cheatfit.js) as the largest that keeps the side on one page.
+both sides is chosen automatically (cheatfit.js) as the largest that keeps each side on one page
+(capped), and any room left over becomes extra spacing on that side.
 """
 import json
 import os
@@ -28,38 +29,37 @@ CSS = r"""
 @page { size: A4; margin: 0; }
 html, body { margin: 0; padding: 0; background: #fff; }
 body { font-family: "Vazirmatn", sans-serif; color: #121826; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.side { --fs: 7pt; --acc: #1C39BB; --acc-soft: #E7EBFA; box-sizing: border-box; width: 210mm; height: 297mm;
-  padding: 4.5mm 4.5mm 4mm; display: flex; flex-direction: column; overflow: hidden; break-after: page;
-  font-size: var(--fs); line-height: 1.28; }
-.side.s2 { --acc: #00695C; --acc-soft: #E2F2EF; }
-.hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; border-bottom: 1.3px solid var(--acc);
-  padding-bottom: .5mm; margin-bottom: 1mm; font-size: 1.08em; }
-.hdr b { color: var(--acc); font-weight: 800; font-size: 1.1em; }
+.side { --fs: 8pt; --sp: 1; --acc: #1C39BB; --acc-soft: #E9EDFB; --line: #CDD3E0; box-sizing: border-box;
+  width: 210mm; height: 297mm; padding: 5mm 5mm 4mm; display: flex; flex-direction: column; overflow: hidden;
+  break-after: page; font-size: var(--fs); line-height: calc(1.24 + .07 * var(--sp)); }
+.side.s2 { --acc: #00695C; --acc-soft: #E3F3F0; --line: #C9DAD6; }
+.hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; border-bottom: 1.4px solid var(--acc);
+  padding-bottom: .6mm; margin-bottom: calc(1.2mm * var(--sp)); font-size: 1.08em; }
+.hdr b { color: var(--acc); font-weight: 800; font-size: 1.12em; }
 .hdr .t { font-weight: 700; }
-.hdr .m { color: #5A6273; font-size: .92em; }
+.hdr .m { color: #5A6273; font-size: .9em; }
 .top { flex: none; }
-.top table { width: 100%; border-collapse: collapse; font-size: .94em; margin: 0 0 1mm; table-layout: auto; }
+.top table { width: 100%; border-collapse: collapse; font-size: .94em; margin: 0 0 calc(1.2mm * var(--sp)); table-layout: auto; }
 .top th { background: var(--acc-soft); color: var(--acc); font-weight: 800; }
-.top td, .top th { border: .4pt solid #C9CFDB; padding: .12em .3em; text-align: center; white-space: nowrap; }
+.top td, .top th { border: .4pt solid var(--line); padding: calc(.1em * var(--sp)) .35em; text-align: center; white-space: nowrap; }
+.top tr:nth-child(even) td { background: #FAFBFD; }
 .top td:first-child { font-weight: 700; text-align: start; }
 .top td:last-child { text-align: start; color: #2E3646; }
-.cols { flex: 1 1 auto; min-height: 0; column-count: 3; column-gap: 2.6mm; column-rule: .4pt solid #CBD1DC; column-fill: auto; }
-.b { margin: 0 0 .8mm; }
-.b h2 { font-size: 1.04em; font-weight: 800; color: #fff; background: var(--acc); margin: 0 0 .35mm; padding: .06em .45em;
-  border-radius: 2px; break-after: avoid; }
-.b p { margin: 0 0 .22em; padding-inline-start: .75em; text-indent: -.75em; }
-.b p::before { content: "▪"; color: var(--acc); display: inline-block; width: .75em; text-indent: 0; font-size: .8em; }
+.cols { flex: 1 1 auto; min-height: 0; column-count: 3; column-gap: 3.2mm; column-fill: auto; }
+.b { break-inside: avoid; border: .5pt solid var(--line); border-radius: 3px; margin: 0 0 calc(1.3mm * var(--sp));
+  padding: 0 1.3mm calc(.5mm * var(--sp)); }
+.b h2 { font-size: 1.05em; font-weight: 800; color: #fff; background: var(--acc); margin: 0 -1.3mm calc(.7mm * var(--sp));
+  padding: calc(.08em * var(--sp)) .6em; border-radius: 2.5px 2.5px 0 0; break-after: avoid; }
+.b p { margin: 0 0 calc(.3em * var(--sp)); padding-inline-start: .8em; text-indent: -.8em; }
+.b p::before { content: "▪"; color: var(--acc); display: inline-block; width: .8em; text-indent: 0; font-size: .8em; }
 .b strong { font-weight: 800; color: #000; }
-.b table { width: 100%; border-collapse: collapse; margin: .2em 0 .3em; font-size: .9em; }
-.b td, .b th { border: .4pt solid #C9CFDB; padding: .08em .15em; text-align: center; }
-.b th { background: var(--acc-soft); }
 mjx-container[jax="SVG"] { direction: ltr; }
 mjx-container[jax="SVG"] > svg { overflow: visible; }
 mjx-container[jax="SVG"]:not([display]) { unicode-bidi: isolate; }
 .cols mjx-container > svg { max-width: 100%; height: auto; }
 .dm { display: block; text-align: center; margin: .1em 0; }
 .en { direction: ltr; unicode-bidi: isolate; }
-.foot { flex: none; text-align: center; color: #8A92A3; font-size: .8em; margin-top: .5mm; }
+.foot { flex: none; text-align: center; color: #8A92A3; font-size: .8em; margin-top: .3mm; }
 """
 
 
@@ -75,6 +75,11 @@ def load():
             el.attrs.pop('class', None)
     for sp in soup.find_all('span', class_='en'):
         sp['dir'] = 'ltr'
+    # a full stop right after a formula that ends a paragraph tends to wrap onto a line of its own
+    for m in soup.find_all('span', class_='math'):
+        nxt = m.next_sibling
+        if nxt is not None and nxt.next_sibling is None and isinstance(nxt, str) and nxt.strip() == '.':
+            nxt.extract()
     sides = []
     for node in list(soup.children):
         if getattr(node, 'name', None) is None:
@@ -94,7 +99,7 @@ def page_html(sides, sizes=None):
     parts = []
     for i, s in enumerate(sides):
         boxes = ''.join('<section class="b">%s</section>' % ''.join(str(n) for n in box) for box in s['boxes'])
-        style = (' style="--fs:%spt"' % sizes[i]) if sizes else ''
+        style = (' style="--fs:%spt;--sp:%s"' % sizes[i]) if sizes else ''
         parts.append(
             '<section class="side s%d"%s><header class="hdr"><b>%s</b><span class="t">روی %s · %s</span>'
             '<span class="m">دکتر امیر نجفی · دانشگاه صنعتی شریف · جلسات ۱ تا ۱۷</span></header>'
@@ -123,8 +128,8 @@ def main():
     write(page_html(sides), html_path)
     r = subprocess.run(['node', os.path.join(HERE, 'cheatfit.js'), html_path], capture_output=True, check=True)
     fit = json.loads(r.stdout.decode().strip().splitlines()[-1])
-    sizes = [f['fs'] for f in fit]
-    print('font sizes (pt):', sizes)
+    sizes = [(f['fs'], f['sp']) for f in fit]
+    print('font size (pt) and spacing per side:', sizes)
     for i, f in enumerate(fit):
         for sh in f['shrunk']:
             print('  side %d: formula scaled to %.0f%% in: %s' % (i + 1, 100 * sh['ratio'], sh['text']))
